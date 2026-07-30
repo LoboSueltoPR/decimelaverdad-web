@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decime la Verdad — Streaming y periodismo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="home">
+
+<div id="site-header"></div>
+
+<main>
+
+  <!-- Portada: nota principal + secundarias -->
+  <section class="section" style="padding-top:36px">
+    <div class="wrap">
+      <div class="grid grid--lead">
+        <div id="lead"></div>
+        <div class="stack divided" id="secundarias"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- En vivo -->
+  <section class="live">
+    <div class="wrap">
+      <div class="live__grid">
+        <div>
+          <p class="kicker" style="color:#fff"><span class="dot dot--on"></span> Ahora en Twitch</p>
+          <h2 style="font-size:34px;margin-bottom:16px">Decime la Verdad, en vivo</h2>
+          <div class="embed" data-twitch="decimelaverdad"></div>
+        </div>
+        <div>
+          <h3 style="font-size:20px">Programación</h3>
+          <p class="live__meta" style="margin:10px 0 0">
+            De lunes a jueves, 19:00 h (ARG). Los bloques se publican después como audio
+            con transcripción y resumen.
+          </p>
+          <ul class="schedule">
+            <li><span>Lunes</span> <b>Migaja</b></li>
+            <li><span>Martes</span> <b>Operación Circo</b></li>
+            <li><span>Miércoles</span> <b>¡Epa!</b></li>
+            <li><span>Jueves</span> <b>Vegetalitos is the new black</b></li>
+          </ul>
+          <a class="btn btn--sm" style="margin-top:20px;border-color:#5a5a5a;color:#fff" href="envivo.html">Ver ficha del vivo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Franja de sponsors -->
+  <section class="sponsors-strip" data-sponsors></section>
+
+  <!-- Columnas del programa -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">Las columnas del programa</h2>
+        <a class="section__more" href="programa.html">Sobre Decime la Verdad</a>
+      </div>
+      <div class="grid grid--4" id="columnas"></div>
+    </div>
+  </section>
+
+  <!-- Últimas notas -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">Últimas notas</h2>
+        <a class="section__more" href="columna.html?c=migaja">Ver por columna</a>
+      </div>
+      <div class="grid grid--3" id="ultimas"></div>
+    </div>
+  </section>
+
+  <!-- Audios -->
+  <section class="section section--alt">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">Audios con transcripción</h2>
+        <a class="section__more" href="audios.html">Ver todos</a>
+      </div>
+      <div class="grid grid--2" id="audios"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  const publicadas = NOTAS.filter(n => n.estado === "publicada");
+  const lead = publicadas.find(n => n.destacada) || publicadas[0];
+
+  $("#lead").innerHTML = cardNota(lead, "card--lead");
+  $("#secundarias").innerHTML = publicadas.filter(n => n !== lead).slice(0, 3)
+    .map(n => `
+      <a class="card card--sm" href="nota.html?id=${n.id}">
+        <p class="kicker">${n.volanta}</p>
+        <h3 class="card__title">${n.titulo}</h3>
+        <p class="byline">Por: <b>${n.autor}</b></p>
+      </a>`).join("");
+
+  $("#columnas").innerHTML = COLUMNAS.map(c => `
+    <a class="col-card" href="columna.html?c=${c.slug}">
+      <div class="col-card__rule"></div>
+      <h3>${c.nombre}</h3>
+      <p>${c.bajada}</p>
+      <p class="byline">Conduce: <b>${c.conduce}</b></p>
+    </a>`).join("");
+
+  $("#ultimas").innerHTML = publicadas.slice(1, 7).map(n => cardNota(n)).join("");
+
+  $("#audios").innerHTML = AUDIOS.slice(0, 2).map(a => `
+    <a class="card" href="audio.html?id=${a.id}">
+      <p class="kicker">Audio · ${a.duracion}</p>
+      <h3 class="card__title">${a.titulo}</h3>
+      <p class="card__sub">${a.resumen}</p>
+      <p class="byline">${fechaLarga(a.fecha)} · con transcripción y resumen</p>
+    </a>`).join("");
+}
+</script>
+</body>
+</html>

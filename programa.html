@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El programa — Decime la Verdad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="programa">
+
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">El programa</p>
+      <h1>Decime la Verdad</h1>
+      <p>
+        Un programa de streaming diario que se transmite en vivo por Twitch y se publica
+        después en texto y audio. Cada bloque tiene su columna, su responsable y su archivo
+        de notas: lo que se dice al aire se puede leer, buscar y citar.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid--lead">
+        <div class="article-body">
+          <p>
+            Salimos de lunes a jueves a las 19:00. La estructura es siempre la misma:
+            editorial de apertura, la columna del día y un cierre con preguntas del chat.
+            Todo lo que se emite queda disponible acá, con transcripción y resumen.
+          </p>
+          <h2>Cómo se publica cada nota</h2>
+          <p>
+            Las notas las escribe el equipo desde el panel de redacción. Antes de salir,
+            pasan por corrección: se revisan datos, título y estilo. Recién cuando una
+            correctora o corrector la aprueba, queda disponible para publicar. Nadie
+            publica directo a la portada.
+          </p>
+          <blockquote>
+            Borrador → En revisión → Correcciones pedidas → Aprobada → Publicada.
+          </blockquote>
+          <p>
+            La administración del sitio (altas de personas, roles, columnas, sponsors y
+            portada) se maneja desde el panel, sin tocar código.
+          </p>
+        </div>
+        <aside>
+          <div class="summary-box">
+            <h3>Ficha técnica</h3>
+            <ul>
+              <li>Emisión: lunes a jueves, 19:00 h (ARG)</li>
+              <li>Plataforma: Twitch, con repetición en YouTube</li>
+              <li>Duración: 90 minutos aprox.</li>
+              <li>Columnas: 4</li>
+              <li>Archivo: notas, audios y transcripciones</li>
+            </ul>
+          </div>
+          <a class="btn btn--solid" style="margin-top:18px;width:100%;justify-content:center" href="envivo.html">Ver el vivo</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">Las columnas</h2>
+        <span class="section__more">Una por día</span>
+      </div>
+      <div class="grid grid--2" id="columnas"></div>
+    </div>
+  </section>
+
+  <section class="sponsors-strip" data-sponsors></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  const dias = ["Lunes", "Martes", "Miércoles", "Jueves"];
+  $("#columnas").innerHTML = COLUMNAS.map((c, i) => `
+    <a class="col-card" href="columna.html?c=${c.slug}">
+      <div class="col-card__rule"></div>
+      <p class="kicker kicker--muted">${dias[i]} · 19:00</p>
+      <h3>${c.nombre}</h3>
+      <p>${c.bajada}</p>
+      <p class="byline">Conduce: <b>${c.conduce}</b> · ${NOTAS.filter(n => n.columna === c.slug && n.estado === "publicada").length} notas publicadas</p>
+    </a>`).join("");
+}
+</script>
+</body>
+</html>

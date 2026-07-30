@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cola de corrección — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="corrector">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1>Cola de corrección</h1>
+        <p class="sub">Notas esperando revisión, en orden de llegada.</p>
+      </div>
+      <div class="app-actions" id="accionesTop"></div>
+    </div>
+
+    <div class="pad">
+      <div class="alert"><div id="flujo"></div></div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Esperando revisión</h2>
+          <span class="small muted">Se ordenan por antigüedad</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th style="width:40%">Nota</th><th>Autor</th><th>Columna</th><th>Estado</th><th>Recibida</th><th></th></tr>
+            </thead>
+            <tbody id="cola"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Aprobadas, listas para publicar</h2>
+          <span class="small muted">Publica administración</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th style="width:40%">Nota</th><th>Autor</th><th>Columna</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody id="aprobadas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h2>Transcripciones pendientes</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:50%">Audio</th><th>Duración</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="audios"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function appInit() {
+  $("#flujo").innerHTML = flowHTML("revision");
+
+  const enRevision = NOTAS.filter(n => n.estado === "revision");
+  const conCorrecciones = NOTAS.filter(n => n.estado === "correcciones");
+  const aprobadas = NOTAS.filter(n => n.estado === "aprobada");
+
+  $("#stats").innerHTML = `
+    <div class="stat stat--alert"><b>${enRevision.length}</b><span>Esperando revisión</span></div>
+    <div class="stat"><b>${conCorrecciones.length}</b><span>Devueltas al autor</span></div>
+    <div class="stat"><b>${aprobadas.length}</b><span>Aprobadas sin publicar</span></div>
+    <div class="stat"><b>${AUDIOS.length}</b><span>Audios en archivo</span></div>`;
+
+  const fila = (n, acciones) => `
+    <tr>
+      <td><span class="t-title">${n.titulo}</span><span class="t-sub">${n.bajada}</span></td>
+      <td>${n.autor}</td>
+      <td>${colBySlug(n.columna).nombre}</td>
+      <td>${chipEstado(n.estado)}</td>
+      ${acciones}
+    </tr>`;
+
+  $("#cola").innerHTML = [...enRevision, ...conCorrecciones].map(n => fila(n, `
+      <td class="t-sub">${fechaLarga(n.fecha)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <a class="btn btn--sm" href="revisar.html?id=${n.id}">Revisar</a>
+      </td>`)).join("") ||
+    `<tr><td colspan="6" class="t-sub" style="padding:26px">La cola está vacía.</td></tr>`;
+
+  $("#aprobadas").innerHTML = aprobadas.map(n => fila(n, `
+      <td style="text-align:right;white-space:nowrap">
+        <a class="btn btn--sm" href="revisar.html?id=${n.id}">Ver</a>
+        ${rolActual() === "admin" ? `<a class="btn btn--solid btn--sm" href="admin-contenido.html">Publicar</a>` : ""}
+      </td>`)).join("") ||
+    `<tr><td colspan="5" class="t-sub" style="padding:26px">Nada aprobado pendiente.</td></tr>`;
+
+  $("#audios").innerHTML = AUDIOS.map((a, i) => `
+    <tr>
+      <td><span class="t-title">${a.titulo}</span><span class="t-sub">${fechaLarga(a.fecha)}</span></td>
+      <td>${a.duracion}</td>
+      <td>${i === 0 ? `<span class="chip" style="--chip:#b26a00">Transcripción sin revisar</span>`
+                    : `<span class="chip" style="--chip:#1d7a4c">Revisada</span>`}</td>
+      <td style="text-align:right"><a class="btn btn--sm" href="audios-app.html">Abrir</a></td>
+    </tr>`).join("");
+}
+</script>
+</body>
+</html>

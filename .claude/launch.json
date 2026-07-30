@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "decimelaverdad",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4321", "--directory", "C:/Users/RegionSistemas/Desktop/decimelaverdad-web"],
+      "port": 4321
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsors — Decime la Verdad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="sponsors">
+
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">Auspicios</p>
+      <h1>Sponsors</h1>
+      <p>
+        Las marcas que sostienen el programa. Los logos, enlaces y planes se cargan
+        desde el panel de administración y aparecen automáticamente en la portada,
+        el vivo y el pie de página.
+      </p>
+    </div>
+  </div>
+
+  <section class="section" id="niveles"></section>
+
+  <section class="section section--alt" id="pauta">
+    <div class="wrap">
+      <div class="grid grid--lead">
+        <div>
+          <div class="section__head">
+            <h2 class="section__title">Anunciar en Decime la Verdad</h2>
+          </div>
+          <div class="article-body" style="font-size:17px">
+            <p>
+              El programa se emite en vivo cuatro veces por semana y se archiva en texto y
+              audio, así que la marca sigue apareciendo mucho después de la transmisión.
+            </p>
+            <h2>Formatos disponibles</h2>
+            <p>
+              Menciones al aire, placa fija durante el bloque, presencia en la portada del
+              sitio, banda de sponsors en cada nota y mención en la descripción de los audios.
+            </p>
+            <p>
+              Escribinos y armamos una propuesta según el bloque y la duración de la campaña.
+            </p>
+          </div>
+          <a class="btn btn--solid" href="contacto.html">Pedir el media kit</a>
+        </div>
+
+        <aside class="summary-box">
+          <h3>El programa en números</h3>
+          <ul>
+            <li>4 emisiones en vivo por semana</li>
+            <li>4 columnas con archivo propio</li>
+            <li>Audios con transcripción y resumen</li>
+            <li>Notas publicadas con corrección editorial</li>
+          </ul>
+          <p class="small muted" style="margin:14px 0 0">
+            Datos de audiencia a completar con las métricas reales del canal.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  const planes = ["Principal", "Bloque", "Apoyo"];
+  $("#niveles").innerHTML = `<div class="wrap">` + planes.map(plan => {
+    const items = SPONSORS.filter(s => s.plan === plan);
+    if (!items.length) return "";
+    return `
+      <div style="margin-bottom:44px">
+        <div class="section__head">
+          <h2 class="section__title">Sponsor ${plan.toLowerCase()}</h2>
+          <span class="section__more">${items.length} marca${items.length > 1 ? "s" : ""}</span>
+        </div>
+        <div class="sponsor-row" style="justify-content:flex-start;gap:26px">
+          ${items.map(s => `
+            <a class="sponsor-logo" href="#" style="${plan === "Principal" ? "width:210px;height:92px" : ""}">${s.nombre}</a>
+          `).join("")}
+        </div>
+      </div>`;
+  }).join("") + `</div>`;
+}
+</script>
+</body>
+</html>

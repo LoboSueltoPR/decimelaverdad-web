@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis notas — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="escritor">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1 id="titulo">Mis notas</h1>
+        <p class="sub" id="sub">Todo lo que escribiste, con el estado en el que está.</p>
+      </div>
+      <div class="app-actions">
+        <a class="btn btn--sm" href="audios-app.html">Subir audio</a>
+        <a class="btn btn--solid btn--sm" href="editor-nota.html">Nueva nota</a>
+      </div>
+    </div>
+
+    <div class="pad">
+      <div class="alert">
+        <b>Cómo funciona:</b> escribís, guardás como borrador y cuando está lista la enviás a
+        corrección. No se publica hasta que corrección la aprueba y administración la publica.
+        <div style="margin-top:12px" id="flujo"></div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Listado</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="filtros"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th style="width:44%">Nota</th>
+                <th>Columna</th>
+                <th>Estado</th>
+                <th>Actualizada</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function appInit() {
+  const rol = rolActual();
+  const esAdmin = rol === "admin";
+  const yo = "Autor Tres";                       // escritor de ejemplo logueado
+  const mias = esAdmin ? NOTAS : NOTAS.filter(n => n.autor === yo);
+
+  if (esAdmin) {
+    $("#titulo").textContent = "Todas las notas";
+    $("#sub").textContent = "Vista completa de la redacción, en todos los estados.";
+  }
+
+  $("#flujo").innerHTML = flowHTML("revision");
+
+  const cuenta = (e) => mias.filter(n => n.estado === e).length;
+  $("#stats").innerHTML = `
+    <div class="stat"><b>${cuenta("borrador")}</b><span>Borradores</span></div>
+    <div class="stat"><b>${cuenta("revision")}</b><span>En revisión</span></div>
+    <div class="stat stat--alert"><b>${cuenta("correcciones")}</b><span>Con correcciones</span></div>
+    <div class="stat"><b>${cuenta("publicada")}</b><span>Publicadas</span></div>`;
+
+  let filtro = "todas";
+  const pintar = () => {
+    const opts = [["todas", "Todas"], ...Object.entries(ESTADOS).map(([k, v]) => [k, v.label])];
+    $("#filtros").innerHTML = opts.map(([k, l]) =>
+      `<button class="tag ${k === filtro ? "tag--filled" : ""}" data-f="${k}">${l}</button>`).join("");
+
+    const items = mias.filter(n => filtro === "todas" || n.estado === filtro);
+    $("#filas").innerHTML = items.map(n => `
+      <tr>
+        <td>
+          <span class="t-title">${n.titulo}</span>
+          <span class="t-sub">${n.bajada}</span>
+        </td>
+        <td>${colBySlug(n.columna).nombre}</td>
+        <td>${chipEstado(n.estado)}</td>
+        <td class="t-sub">${fechaLarga(n.fecha)}</td>
+        <td style="text-align:right;white-space:nowrap">
+          ${n.estado === "publicada"
+            ? `<a class="btn btn--sm" href="../nota.html?id=${n.id}">Ver</a>`
+            : `<a class="btn btn--sm" href="editor-nota.html?id=${n.id}">Editar</a>`}
+        </td>
+      </tr>`).join("") || `<tr><td colspan="5" class="t-sub" style="padding:26px">Nada en este estado.</td></tr>`;
+
+    $$("#filtros button").forEach(b => b.addEventListener("click", () => { filtro = b.dataset.f; pintar(); }));
+  };
+  pintar();
+}
+</script>
+</body>
+</html>

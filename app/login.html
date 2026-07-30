@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../">
+
+<div class="login">
+  <aside class="login__aside">
+    <a class="logo" href="../index.html">Decime la <span>Verdad</span></a>
+    <p style="margin-top:24px;max-width:38ch;font-size:17px;line-height:1.6">
+      Panel de redacción. Acá el equipo escribe, corrige y publica.
+      Cada persona ve sólo lo que le corresponde según su rol.
+    </p>
+    <ul style="list-style:none;padding:0;margin:32px 0 0;font-size:14px;line-height:2.1">
+      <li><b style="color:#fff">Escritores</b> — escriben y envían a corrección</li>
+      <li><b style="color:#fff">Correctores</b> — revisan, comentan y aprueban</li>
+      <li><b style="color:#fff">Administración</b> — accesos, columnas, sponsors y portada</li>
+    </ul>
+  </aside>
+
+  <div class="login__form">
+    <form onsubmit="event.preventDefault(); entrar();">
+      <p class="kicker">Acceso del equipo</p>
+      <h1 style="font-size:34px;margin-bottom:22px">Ingresar</h1>
+
+      <label class="field"><span>Email</span>
+        <input type="email" value="ana@decimelaverdad.com" required>
+      </label>
+      <label class="field"><span>Contraseña</span>
+        <input type="password" value="demo1234" required>
+        <small>Maqueta sin backend: cualquier valor entra.</small>
+      </label>
+
+      <label class="field"><span>Entrar como (sólo en la maqueta)</span>
+        <select id="rol">
+          <option value="admin">Administración</option>
+          <option value="corrector">Corrección</option>
+          <option value="escritor">Redacción</option>
+        </select>
+      </label>
+
+      <button class="btn btn--solid" style="width:100%;justify-content:center" type="submit">Entrar</button>
+
+      <p class="small muted" style="margin-top:18px">
+        ¿Olvidaste la contraseña? Pedile a administración que te envíe un nuevo acceso.
+        <br><a href="../index.html">Volver al sitio</a>
+      </p>
+    </form>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function entrar() {
+  const rol = document.querySelector("#rol").value;
+  localStorage.setItem("dlv_rol", rol);
+  location.href = rol === "escritor" ? "escritor.html"
+                : rol === "corrector" ? "corrector.html"
+                : "admin.html";
+}
+</script>
+</body>
+</html>

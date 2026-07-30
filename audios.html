@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audios y transcripciones — Decime la Verdad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="audios">
+
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">Archivo sonoro</p>
+      <h1>Audios y transcripciones</h1>
+      <p>
+        Cada emisión y cada bloque quedan publicados como audio, con la transcripción
+        completa y un resumen en puntos. Se pueden buscar por texto y citar por minuto.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px" id="filtros"></div>
+      <div class="grid grid--2" id="lista"></div>
+    </div>
+  </section>
+
+  <section class="sponsors-strip" data-sponsors></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  const filtros = [{ slug: "todos", nombre: "Todos" },
+                   { slug: "programa", nombre: "Programa completo" },
+                   ...COLUMNAS];
+  let activo = "todos";
+
+  const pintar = () => {
+    $("#filtros").innerHTML = filtros.map(f =>
+      `<button class="tag ${f.slug === activo ? "tag--filled" : ""}" data-f="${f.slug}">${f.nombre}</button>`
+    ).join("");
+
+    const items = AUDIOS.filter(a => activo === "todos" || a.columna === activo);
+    $("#lista").innerHTML = items.map(a => `
+      <a class="card" href="audio.html?id=${a.id}" style="border:1px solid var(--line);padding:22px">
+        <p class="kicker">${a.columna === "programa" ? "Programa completo" : colBySlug(a.columna).nombre} · ${a.duracion}</p>
+        <h3 class="card__title">${a.titulo}</h3>
+        <p class="card__sub">${a.resumen}</p>
+        <p class="byline">${fechaLarga(a.fecha)} · transcripción + resumen</p>
+      </a>`).join("") || `<p class="muted">Sin audios en esta sección.</p>`;
+
+    $$("#filtros button").forEach(b => b.addEventListener("click", () => { activo = b.dataset.f; pintar(); }));
+  };
+
+  pintar();
+}
+</script>
+</body>
+</html>

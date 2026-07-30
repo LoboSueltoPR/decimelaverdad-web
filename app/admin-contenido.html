@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Columnas, sponsors y portada — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="contenido">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1>Columnas, sponsors y portada</h1>
+        <p class="sub">Lo que cambia sin tocar código: secciones, marcas, redes y qué se ve arriba de todo.</p>
+      </div>
+      <div class="app-actions">
+        <a class="btn btn--sm" href="../index.html">Ver el sitio</a>
+        <button class="btn btn--solid btn--sm" onclick="aviso('Cambios publicados en el sitio.')">Publicar cambios</button>
+      </div>
+    </div>
+
+    <div class="pad">
+      <p class="small" id="aviso" hidden style="color:#1d7a4c;margin:0 0 18px"></p>
+
+      <!-- Portada -->
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Portada</h2>
+          <span class="small muted">Arrastrá para reordenar</span>
+        </div>
+        <div class="panel__body">
+          <label class="field" style="max-width:420px"><span>Nota principal</span><select id="f-lead"></select></label>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th style="width:50%">Posición</th><th>Estado</th><th>Columna</th><th></th></tr></thead>
+              <tbody id="portada"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listas para publicar -->
+      <div class="panel">
+        <div class="panel__head"><h2>Aprobadas, esperando publicación</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:45%">Nota</th><th>Autor</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="listas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Columnas -->
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Columnas del programa</h2>
+          <button class="btn btn--sm" onclick="aviso('Formulario de nueva columna.')">Nueva columna</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:22%">Nombre</th><th>Bajada</th><th>Conduce</th><th>Notas</th><th></th></tr></thead>
+            <tbody id="columnas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sponsors -->
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Sponsors</h2>
+          <button class="btn btn--sm" onclick="aviso('Formulario de nuevo sponsor: logo, enlace y plan.')">Agregar sponsor</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:30%">Marca</th><th>Plan</th><th>Aparece en</th><th>Vigencia</th><th></th></tr></thead>
+            <tbody id="sponsors"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Streaming y redes -->
+      <div class="panel">
+        <div class="panel__head"><h2>Streaming y redes</h2></div>
+        <div class="panel__body">
+          <div class="grid grid--2" style="gap:0 24px">
+            <label class="field"><span>Canal de Twitch</span>
+              <input value="decimelaverdad">
+              <small>El embed de la portada y del vivo usa este canal.</small>
+            </label>
+            <label class="field"><span>Dominio del sitio</span>
+              <input value="decimelaverdad.com">
+              <small>Twitch exige que coincida con el parámetro <code>parent=</code> del reproductor.</small>
+            </label>
+          </div>
+          <div class="field">
+            <span>Enlaces de redes (header y footer)</span>
+            <div id="redes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function aviso(txt) { const el = $("#aviso"); el.textContent = txt; el.hidden = false; }
+
+function appInit() {
+  const publicadas = NOTAS.filter(n => n.estado === "publicada");
+
+  $("#f-lead").innerHTML = publicadas.map(n =>
+    `<option${n.destacada ? " selected" : ""}>${n.titulo}</option>`).join("");
+
+  $("#portada").innerHTML = publicadas.slice(0, 5).map((n, i) => `
+    <tr>
+      <td><span class="t-title">${i === 0 ? "1 · Principal" : `${i + 1} · Secundaria`}</span><span class="t-sub">${n.titulo}</span></td>
+      <td>${chipEstado(n.estado)}</td>
+      <td>${colBySlug(n.columna).nombre}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn btn--sm" onclick="aviso('Movida arriba.')">↑</button>
+        <button class="btn btn--sm" onclick="aviso('Movida abajo.')">↓</button>
+        <button class="btn btn--sm" onclick="aviso('Quitada de la portada (sigue publicada).')">Quitar</button>
+      </td>
+    </tr>`).join("");
+
+  $("#listas").innerHTML = NOTAS.filter(n => n.estado === "aprobada").map(n => `
+    <tr>
+      <td><span class="t-title">${n.titulo}</span><span class="t-sub">${n.bajada}</span></td>
+      <td>${n.autor}</td>
+      <td>${chipEstado(n.estado)}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <a class="btn btn--sm" href="revisar.html?id=${n.id}">Ver</a>
+        <button class="btn btn--solid btn--sm" onclick="aviso('“${n.titulo}” publicada.')">Publicar</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="4" class="t-sub" style="padding:26px">Nada esperando publicación.</td></tr>`;
+
+  $("#columnas").innerHTML = COLUMNAS.map(c => `
+    <tr>
+      <td><span class="t-title">${c.nombre}</span><span class="t-sub">/columna.html?c=${c.slug}</span></td>
+      <td class="t-sub">${c.bajada}</td>
+      <td>${c.conduce}</td>
+      <td>${NOTAS.filter(n => n.columna === c.slug).length}</td>
+      <td style="text-align:right"><button class="btn btn--sm" onclick="aviso('Editando ${c.nombre}.')">Editar</button></td>
+    </tr>`).join("");
+
+  $("#sponsors").innerHTML = SPONSORS.map(s => `
+    <tr>
+      <td style="display:flex;align-items:center;gap:12px">
+        <span class="sponsor-logo" style="width:90px;height:40px;font-size:11px">${s.nombre}</span>
+      </td>
+      <td>${s.plan}</td>
+      <td class="t-sub">${s.plan === "Principal" ? "Portada, vivo, notas y footer" : "Franja de sponsors"}</td>
+      <td class="t-sub">Hasta 31/12/2026</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn btn--sm" onclick="aviso('Editando ${s.nombre}.')">Editar</button>
+        <button class="btn btn--sm" onclick="aviso('${s.nombre} pausado.')">Pausar</button>
+      </td>
+    </tr>`).join("");
+
+  $("#redes").innerHTML = SITE.redes.map(r => `
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+      <span class="tag" style="width:110px">${r.nombre}</span>
+      <input value="https://" style="flex:1;border:1px solid var(--line);padding:9px 12px;font-size:14px">
+    </div>`).join("");
+}
+</script>
+</body>
+</html>

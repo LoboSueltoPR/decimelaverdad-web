@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacto — Decime la Verdad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="contacto">
+
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="kicker">Escribinos</p>
+      <h1>Contacto</h1>
+      <p>Consultas, propuestas de auspicio, datos para una nota o ganas de sumarte al equipo.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid--lead">
+        <form onsubmit="event.preventDefault(); this.querySelector('.ok').hidden = false;">
+          <div class="grid grid--2" style="gap:0 24px">
+            <label class="field"><span>Nombre</span><input required placeholder="Tu nombre"></label>
+            <label class="field"><span>Email</span><input type="email" required placeholder="nombre@correo.com"></label>
+          </div>
+          <label class="field">
+            <span>Motivo</span>
+            <select>
+              <option>Consulta general</option>
+              <option>Auspicios y pauta</option>
+              <option>Dato para una nota</option>
+              <option>Quiero escribir en el programa</option>
+              <option>Prensa</option>
+            </select>
+          </label>
+          <label class="field"><span>Mensaje</span><textarea placeholder="Contanos de qué se trata"></textarea></label>
+          <button class="btn btn--solid" type="submit">Enviar mensaje</button>
+          <p class="ok small" hidden style="margin-top:14px;color:#1d7a4c">
+            Mensaje enviado (maqueta: no se envía nada todavía).
+          </p>
+        </form>
+
+        <aside class="stack">
+          <div class="summary-box">
+            <h3>Datos directos</h3>
+            <ul>
+              <li>Redacción: hola@decimelaverdad.com</li>
+              <li>Auspicios: comercial@decimelaverdad.com</li>
+              <li>Prensa: prensa@decimelaverdad.com</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="font-size:18px;margin-bottom:10px">Redes</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap" id="redes"></div>
+          </div>
+          <div>
+            <h3 style="font-size:18px;margin-bottom:10px">¿Sos del equipo?</h3>
+            <p class="small muted" style="margin:0 0 12px">
+              Escritores y correctores entran por el panel de redacción.
+            </p>
+            <a class="btn btn--sm" href="app/login.html">Ingresar al panel</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="sponsors-strip" data-sponsors></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  $("#redes").innerHTML = SITE.redes.map(r => `<a class="tag" href="${r.url}">${r.nombre}</a>`).join("");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de nota — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="editor">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1 id="titulo">Nueva nota</h1>
+        <p class="sub">Guardado automático · última vez hace 2 minutos</p>
+      </div>
+      <div class="app-actions">
+        <span id="estado"></span>
+        <button class="btn btn--sm" onclick="aviso('Guardado como borrador.')">Guardar borrador</button>
+        <button class="btn btn--solid btn--sm" onclick="aviso('Enviada a corrección. Vas a recibir la devolución acá mismo.')">Enviar a corrección</button>
+      </div>
+    </div>
+
+    <div class="pad">
+      <div class="alert" id="flujo"></div>
+      <p class="small" id="aviso" hidden style="color:#1d7a4c;margin:-8px 0 18px"></p>
+
+      <div class="editor-grid">
+        <div>
+          <div class="panel">
+            <div class="panel__body">
+              <label class="field"><span>Volanta</span>
+                <input id="f-volanta" placeholder="Migaja / Inflación">
+              </label>
+              <label class="field"><span>Título</span>
+                <input id="f-titulo" placeholder="El título va en mayúsculas en el sitio" style="font-family:var(--display);font-size:24px;text-transform:uppercase">
+              </label>
+              <label class="field"><span>Bajada</span>
+                <textarea id="f-bajada" style="min-height:80px" placeholder="Dos líneas que resumen la nota"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button type="button">Negrita</button>
+            <button type="button">Cursiva</button>
+            <button type="button">Intertítulo</button>
+            <button type="button">Cita</button>
+            <button type="button">Enlace</button>
+            <button type="button">Foto</button>
+            <button type="button">Audio</button>
+          </div>
+          <div class="doc" contenteditable="true" id="cuerpo">
+            <p>Escribí acá el cuerpo de la nota. El editor muestra el texto con la misma
+            tipografía con la que se va a leer en el sitio, así no hay sorpresas al publicar.</p>
+            <h2>Un intertítulo</h2>
+            <p>Los intertítulos, citas y fotos se insertan desde la barra de arriba.</p>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="panel">
+            <div class="panel__head"><h2>Publicación</h2></div>
+            <div class="panel__body">
+              <label class="field"><span>Columna</span><select id="f-col"></select></label>
+              <label class="field"><span>Autor</span><select id="f-autor"></select></label>
+              <label class="field"><span>Fecha prevista</span><input type="date" value="2026-07-30"></label>
+              <label class="field"><span>Etiquetas</span><input placeholder="economía, precios"></label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Foto de apertura</h2></div>
+            <div class="panel__body">
+              <div style="aspect-ratio:3/2"><div class="ph">Arrastrá una imagen</div></div>
+              <label class="field" style="margin-top:14px"><span>Epígrafe</span><input placeholder="Qué se ve en la foto"></label>
+              <label class="field"><span>Crédito</span><input placeholder="Fotografía · Autor"></label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Devoluciones</h2></div>
+            <div class="panel__body" id="devoluciones"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function aviso(txt) {
+  const el = $("#aviso");
+  el.textContent = txt;
+  el.hidden = false;
+}
+
+function appInit() {
+  const nota = NOTAS.find(n => n.id === qs("id"));
+
+  $("#f-col").innerHTML = COLUMNAS.map(c =>
+    `<option value="${c.slug}"${nota && nota.columna === c.slug ? " selected" : ""}>${c.nombre}</option>`).join("");
+  $("#f-autor").innerHTML = USUARIOS.filter(u => u.roles.includes("escritor"))
+    .map(u => `<option${nota && nota.autor === u.nombre ? " selected" : ""}>${u.nombre}</option>`).join("");
+
+  if (nota) {
+    $("#titulo").textContent = "Editar nota";
+    $("#f-volanta").value = nota.volanta;
+    $("#f-titulo").value = nota.titulo;
+    $("#f-bajada").value = nota.bajada;
+    $("#estado").innerHTML = chipEstado(nota.estado);
+    $("#flujo").innerHTML = flowHTML(nota.estado);
+  } else {
+    $("#estado").innerHTML = chipEstado("borrador");
+    $("#flujo").innerHTML = flowHTML("borrador");
+  }
+
+  const hayDevolucion = nota && nota.estado === "correcciones";
+  $("#devoluciones").innerHTML = hayDevolucion ? `
+    <div class="note">
+      <b>Carla Correc · Corrección</b>
+      El título no cierra con lo que dice el cuerpo. Probemos algo más directo.
+      <time>Hace 3 horas</time>
+    </div>
+    <div class="note">
+      <b>Carla Correc · Corrección</b>
+      Falta la fuente del estudio que citás en el cuarto párrafo.
+      <time>Hace 3 horas</time>
+    </div>
+    <button class="btn btn--solid btn--sm" style="margin-top:14px" onclick="aviso('Reenviada a corrección.')">Reenviar a corrección</button>`
+  : `<p class="small muted mb0">Sin devoluciones por ahora. Aparecen acá cuando corrección revisa la nota.</p>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usuarios y roles — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="admin">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1>Usuarios y roles</h1>
+        <p class="sub">Quién entra al panel y qué puede hacer. Todo se maneja desde acá.</p>
+      </div>
+      <div class="app-actions">
+        <button class="btn btn--solid btn--sm" onclick="$('#invitar').hidden = !$('#invitar').hidden">Invitar persona</button>
+      </div>
+    </div>
+
+    <div class="pad">
+      <div class="stats" id="stats"></div>
+
+      <!-- Alta de usuario -->
+      <div class="panel" id="invitar" hidden>
+        <div class="panel__head"><h2>Invitar a una persona</h2></div>
+        <div class="panel__body">
+          <form onsubmit="event.preventDefault(); aviso('Invitación enviada. La persona define su contraseña al entrar.'); $('#invitar').hidden = true;">
+            <div class="grid grid--3" style="gap:0 20px">
+              <label class="field"><span>Nombre</span><input required placeholder="Nombre y apellido"></label>
+              <label class="field"><span>Email</span><input type="email" required placeholder="nombre@decimelaverdad.com"></label>
+              <label class="field"><span>Columna asignada</span><select id="f-col"></select></label>
+            </div>
+            <div class="field">
+              <span>Roles</span>
+              <div class="roles">
+                <label class="tag"><input type="checkbox" checked> Escritor</label>
+                <label class="tag"><input type="checkbox"> Corrector</label>
+                <label class="tag"><input type="checkbox"> Administrador</label>
+              </div>
+              <small>Una persona puede tener más de un rol. El rol define qué ve al entrar.</small>
+            </div>
+            <button class="btn btn--solid btn--sm" type="submit">Enviar invitación</button>
+          </form>
+        </div>
+      </div>
+
+      <p class="small" id="aviso" hidden style="color:#1d7a4c;margin:-8px 0 18px"></p>
+
+      <!-- Listado de usuarios -->
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Equipo</h2>
+          <div style="display:flex;gap:8px" id="filtros"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th style="width:28%">Persona</th><th>Roles</th><th>Columna</th><th>Estado</th><th>Alta</th><th></th></tr>
+            </thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Qué puede hacer cada rol -->
+      <div class="panel">
+        <div class="panel__head"><h2>Qué puede hacer cada rol</h2></div>
+        <div class="panel__body">
+          <div class="grid grid--3" id="permisos"></div>
+        </div>
+      </div>
+
+      <!-- Actividad -->
+      <div class="panel">
+        <div class="panel__head"><h2>Últimos movimientos</h2></div>
+        <div class="panel__body small">
+          <div class="divided">
+            <div><b>Carla Correc</b> aprobó “Lo que dejó el mostrador” <span class="muted">· hace 2 h</span></div>
+            <div><b>Autora Cuatro</b> recibió correcciones en “Nadie sabe hervir una remolacha” <span class="muted">· hace 5 h</span></div>
+            <div><b>Autor Tres</b> envió a corrección “El ranking de los papelones” <span class="muted">· ayer</span></div>
+            <div><b>Ana Admin</b> publicó “El precio del pan como termómetro” <span class="muted">· ayer</span></div>
+            <div><b>Ana Admin</b> invitó a Nuevo Invitado como escritor <span class="muted">· 26 jul</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function aviso(txt) { const el = $("#aviso"); el.textContent = txt; el.hidden = false; }
+
+function appInit() {
+  $("#f-col").innerHTML = `<option>Sin asignar</option>` +
+    COLUMNAS.map(c => `<option value="${c.slug}">${c.nombre}</option>`).join("");
+
+  const cuenta = (r) => USUARIOS.filter(u => u.roles.includes(r)).length;
+  $("#stats").innerHTML = `
+    <div class="stat"><b>${USUARIOS.filter(u => u.estado === "activo").length}</b><span>Personas activas</span></div>
+    <div class="stat"><b>${cuenta("escritor")}</b><span>Escritores</span></div>
+    <div class="stat"><b>${cuenta("corrector")}</b><span>Correctores</span></div>
+    <div class="stat"><b>${USUARIOS.filter(u => u.estado === "invitado").length}</b><span>Invitaciones sin aceptar</span></div>`;
+
+  const colorEstado = { activo: "#1d7a4c", invitado: "#b26a00", suspendido: "#c0392b" };
+  let filtro = "todos";
+
+  const pintar = () => {
+    const opts = [["todos", "Todos"], ["admin", "Administración"], ["corrector", "Corrección"], ["escritor", "Redacción"]];
+    $("#filtros").innerHTML = opts.map(([k, l]) =>
+      `<button class="tag ${k === filtro ? "tag--filled" : ""}" data-f="${k}">${l}</button>`).join("");
+
+    const items = USUARIOS.filter(u => filtro === "todos" || u.roles.includes(filtro));
+    $("#filas").innerHTML = items.map(u => `
+      <tr>
+        <td><span class="t-title">${u.nombre}</span><span class="t-sub">${u.email}</span></td>
+        <td><div class="roles">${u.roles.map(r => `<span class="tag">${ROL_LABEL[r]}</span>`).join("")}</div></td>
+        <td>${u.columna ? colBySlug(u.columna).nombre : "<span class='t-sub'>—</span>"}</td>
+        <td><span class="chip" style="--chip:${colorEstado[u.estado]}">${u.estado}</span></td>
+        <td class="t-sub">${fechaLarga(u.alta)}</td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="btn btn--sm" onclick="aviso('Editando permisos de ${u.nombre}.')">Roles</button>
+          <button class="btn btn--sm" onclick="aviso('${u.estado === "suspendido" ? "Acceso restituido" : "Acceso suspendido"} para ${u.nombre}.')">
+            ${u.estado === "suspendido" ? "Reactivar" : "Suspender"}
+          </button>
+        </td>
+      </tr>`).join("");
+
+    $$("#filtros button").forEach(b => b.addEventListener("click", () => { filtro = b.dataset.f; pintar(); }));
+  };
+  pintar();
+
+  $("#permisos").innerHTML = Object.entries(PERMISOS).map(([rol, lista]) => `
+    <div style="border:1px solid var(--line);padding:18px">
+      <h3 style="font-family:var(--display);font-size:18px;text-transform:uppercase;margin-bottom:12px">${ROL_LABEL[rol]}</h3>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.9;color:var(--ink-soft)">
+        ${lista.map(p => `<li>${p}</li>`).join("")}
+      </ul>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>

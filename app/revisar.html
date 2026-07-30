@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisar nota — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="revisar">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1 id="titulo">Revisar nota</h1>
+        <p class="sub" id="sub"></p>
+      </div>
+      <div class="app-actions">
+        <span id="estado"></span>
+        <button class="btn btn--sm" onclick="aviso('Devuelta al autor con tus comentarios.')">Pedir correcciones</button>
+        <button class="btn btn--solid btn--sm" onclick="aviso('Aprobada. Queda lista para que administración la publique.')">Aprobar</button>
+      </div>
+    </div>
+
+    <div class="pad">
+      <div class="alert" id="flujo"></div>
+      <p class="small" id="aviso" hidden style="color:#1d7a4c;margin:-8px 0 18px"></p>
+
+      <div class="editor-grid">
+        <div class="panel">
+          <div class="panel__head">
+            <h2>Texto enviado</h2>
+            <span class="small muted">Seleccioná un párrafo para comentarlo</span>
+          </div>
+          <div class="panel__body">
+            <p class="kicker" id="v-volanta"></p>
+            <h2 style="font-size:36px;margin-bottom:12px" id="v-titulo"></h2>
+            <p class="small muted" id="v-firma"></p>
+            <hr class="hr">
+            <div class="doc" style="border:0;padding:0;min-height:0">
+              <p>Arranca el cuerpo enviado por el autor. La corrección lee acá el texto tal
+              como se va a publicar y deja comentarios al costado.</p>
+              <p>Un párrafo con <mark>un dato marcado que hay que chequear</mark> antes de
+              aprobar. Las marcas quedan visibles para el autor.</p>
+              <h2>Un intertítulo</h2>
+              <p>Otro tramo del texto para ver el ritmo de lectura completo dentro del panel,
+              con el mismo ancho y la misma tipografía que el sitio público.</p>
+              <p>Cierre del texto enviado a revisión.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="stack">
+          <div class="panel">
+            <div class="panel__head"><h2>Comentarios</h2></div>
+            <div class="panel__body">
+              <div class="note">
+                <b>Carla Correc</b>
+                Chequear la cifra del segundo párrafo contra la fuente oficial.
+                <time>Hace 20 minutos</time>
+              </div>
+              <div class="note">
+                <b>Carla Correc</b>
+                El título promete algo que el cuerpo no termina de responder.
+                <time>Hace 18 minutos</time>
+              </div>
+              <label class="field" style="margin-top:16px">
+                <span>Nuevo comentario</span>
+                <textarea style="min-height:90px" placeholder="Qué hay que corregir"></textarea>
+              </label>
+              <button class="btn btn--sm" onclick="aviso('Comentario agregado.')">Comentar</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Checklist</h2></div>
+            <div class="panel__body small">
+              <label style="display:block;margin-bottom:8px"><input type="checkbox" checked> Datos y cifras chequeados</label>
+              <label style="display:block;margin-bottom:8px"><input type="checkbox" checked> Fuentes citadas</label>
+              <label style="display:block;margin-bottom:8px"><input type="checkbox"> Título y bajada acordes</label>
+              <label style="display:block;margin-bottom:8px"><input type="checkbox"> Foto con epígrafe y crédito</label>
+              <label style="display:block"><input type="checkbox"> Ortografía y estilo</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel__head"><h2>Historial</h2></div>
+            <div class="panel__body small muted">
+              <p style="margin:0 0 8px">Creada como borrador · 21 jul</p>
+              <p style="margin:0 0 8px">Enviada a corrección · 23 jul</p>
+              <p style="margin:0">Asignada a Carla Correc · 23 jul</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function aviso(txt) { const el = $("#aviso"); el.textContent = txt; el.hidden = false; }
+
+function appInit() {
+  const nota = NOTAS.find(n => n.id === qs("id")) || NOTAS.find(n => n.estado === "revision");
+  $("#titulo").textContent = "Revisar: " + nota.titulo;
+  $("#sub").textContent = `${colBySlug(nota.columna).nombre} · enviada por ${nota.autor}`;
+  $("#estado").innerHTML = chipEstado(nota.estado);
+  $("#flujo").innerHTML = flowHTML(nota.estado);
+  $("#v-volanta").textContent = nota.volanta;
+  $("#v-titulo").textContent = nota.titulo;
+  $("#v-firma").textContent = `Por: ${nota.autor} · ${fechaLarga(nota.fecha)}`;
+}
+</script>
+</body>
+</html>

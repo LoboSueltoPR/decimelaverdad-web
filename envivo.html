@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>En vivo — Decime la Verdad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="">
+
+<div id="site-header"></div>
+
+<main>
+  <section class="live" style="padding-top:34px">
+    <div class="wrap">
+      <p class="kicker" style="color:#fff"><span class="dot dot--on"></span> Transmisión en vivo</p>
+      <h1 style="font-size:44px;margin-bottom:20px">Decime la Verdad · Twitch</h1>
+      <div class="live__grid">
+        <div class="embed" data-twitch="decimelaverdad"></div>
+        <div>
+          <h3 style="font-size:20px">Hoy en el programa</h3>
+          <ul class="schedule">
+            <li><span>19:00</span> <b>Apertura y editorial</b></li>
+            <li><span>19:20</span> <b>Columna del día</b></li>
+            <li><span>19:50</span> <b>Entrevista</b></li>
+            <li><span>20:20</span> <b>Chat y cierre</b></li>
+          </ul>
+          <p class="live__meta" style="margin-top:18px">
+            ¿Te lo perdiste? Los bloques quedan publicados como audio con transcripción
+            y resumen dentro de las 24 horas.
+          </p>
+          <a class="btn btn--sm" style="margin-top:14px;border-color:#5a5a5a;color:#fff" href="audios.html">Ir al archivo de audios</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">Grilla semanal</h2>
+        <a class="section__more" href="programa.html">Sobre el programa</a>
+      </div>
+      <div class="grid grid--4" id="grilla"></div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <div class="grid grid--2" style="align-items:center">
+        <div>
+          <h2 style="font-size:30px">También nos escuchás en</h2>
+          <p class="small" style="max-width:46ch;color:var(--ink-soft)">
+            La emisión completa se sube como audio y se replica en las plataformas del canal.
+            Los enlaces se administran desde el panel, sin tocar el código del sitio.
+          </p>
+        </div>
+        <div class="sponsor-row" style="justify-content:flex-start" id="plataformas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sponsors-strip" data-sponsors></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  const dias = ["Lunes", "Martes", "Miércoles", "Jueves"];
+  $("#grilla").innerHTML = COLUMNAS.map((c, i) => `
+    <a class="col-card" href="columna.html?c=${c.slug}">
+      <div class="col-card__rule"></div>
+      <p class="kicker kicker--muted">${dias[i]} · 19:00 h</p>
+      <h3>${c.nombre}</h3>
+      <p>${c.bajada}</p>
+    </a>`).join("");
+
+  $("#plataformas").innerHTML = SITE.redes
+    .map(r => `<a class="sponsor-logo" href="${r.url}">${r.nombre}</a>`).join("");
+}
+</script>
+</body>
+</html>

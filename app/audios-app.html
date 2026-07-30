@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audios y transcripciones — Panel de redacción</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/app.css">
+</head>
+<body class="app" data-base="../" data-page="audios">
+
+<div class="app-shell">
+  <aside class="side" id="app-side"></aside>
+
+  <div class="main">
+    <div class="app-top">
+      <div>
+        <h1>Audios y transcripciones</h1>
+        <p class="sub">Subís el audio, el sistema transcribe y vos editás el resumen antes de publicar.</p>
+      </div>
+      <div class="app-actions">
+        <button class="btn btn--solid btn--sm" onclick="$('#subir').hidden = !$('#subir').hidden">Subir audio</button>
+      </div>
+    </div>
+
+    <div class="pad">
+      <p class="small" id="aviso" hidden style="color:#1d7a4c;margin:0 0 18px"></p>
+
+      <!-- Carga -->
+      <div class="panel" id="subir" hidden>
+        <div class="panel__head"><h2>Nuevo audio</h2></div>
+        <div class="panel__body">
+          <form onsubmit="event.preventDefault(); aviso('Audio subido. La transcripción tarda unos minutos y después podés editar el resumen.'); $('#subir').hidden = true;">
+            <div style="border:1px dashed var(--line);padding:34px;text-align:center;background:#fafafa;margin-bottom:18px">
+              <p class="kicker kicker--muted mb0">Arrastrá el archivo</p>
+              <p class="small muted" style="margin:8px 0 0">MP3, WAV o M4A · hasta 500 MB</p>
+            </div>
+            <div class="grid grid--3" style="gap:0 20px">
+              <label class="field"><span>Título</span><input required placeholder="Programa completo — jueves"></label>
+              <label class="field"><span>Sección</span><select id="f-col"></select></label>
+              <label class="field"><span>Fecha de emisión</span><input type="date" value="2026-07-29"></label>
+            </div>
+            <label class="field">
+              <span>Transcripción automática</span>
+              <select>
+                <option>Sí, transcribir y generar resumen</option>
+                <option>Sí, sólo transcribir</option>
+                <option>No, cargo el texto a mano</option>
+              </select>
+              <small>El resumen generado siempre queda editable antes de publicarse.</small>
+            </label>
+            <button class="btn btn--solid btn--sm" type="submit">Subir y procesar</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Archivo -->
+      <div class="panel">
+        <div class="panel__head"><h2>Archivo</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:38%">Audio</th><th>Sección</th><th>Duración</th><th>Transcripción</th><th></th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Edición de transcripción y resumen -->
+      <div class="panel">
+        <div class="panel__head">
+          <h2 id="edit-titulo">Editar transcripción y resumen</h2>
+          <button class="btn btn--solid btn--sm" onclick="aviso('Transcripción y resumen guardados y publicados.')">Guardar y publicar</button>
+        </div>
+        <div class="panel__body">
+          <div class="editor-grid">
+            <div>
+              <label class="field"><span>Transcripción</span>
+                <textarea style="min-height:300px;font-family:var(--sans);line-height:1.7">00:00  Apertura del programa y presentación de los temas del día.
+01:42  Editorial: qué muestra el índice de precios y qué deja afuera.
+05:10  Recorrido por el barrio: testimonios de comerciantes.
+12:35  Entrevista con una fuente del sector sobre costos y márgenes.
+21:04  Preguntas del chat y respuestas al aire.
+28:47  Bloque de la columna del día, con los datos de la semana.
+41:12  Cierre: conclusiones y anticipo del programa siguiente.</textarea>
+                <small>Generada automáticamente. Corregí nombres propios y cifras antes de publicar.</small>
+              </label>
+            </div>
+            <aside>
+              <label class="field"><span>Resumen</span>
+                <textarea style="min-height:220px">· El índice oficial y el precio de mostrador no coinciden en los rubros relevados.
+· Tres comerciantes describen cómo ajustan precios semana a semana.
+· La fuente del sector explica el peso de los costos fijos en el margen.
+· Del chat: dudas sobre cómo se arma la canasta que usamos para comparar.</textarea>
+                <small>Se muestra arriba de la transcripción en el sitio público.</small>
+              </label>
+              <button class="btn btn--sm" onclick="aviso('Resumen regenerado a partir de la transcripción.')">Regenerar resumen</button>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+function aviso(txt) { const el = $("#aviso"); el.textContent = txt; el.hidden = false; }
+
+function appInit() {
+  $("#f-col").innerHTML = `<option value="programa">Programa completo</option>` +
+    COLUMNAS.map(c => `<option value="${c.slug}">${c.nombre}</option>`).join("");
+
+  $("#filas").innerHTML = AUDIOS.map((a, i) => `
+    <tr>
+      <td><span class="t-title">${a.titulo}</span><span class="t-sub">${fechaLarga(a.fecha)}</span></td>
+      <td>${a.columna === "programa" ? "Programa completo" : colBySlug(a.columna).nombre}</td>
+      <td>${a.duracion}</td>
+      <td>${i === 0 ? `<span class="chip" style="--chip:#b26a00">Sin revisar</span>`
+                    : `<span class="chip" style="--chip:#1d7a4c">Revisada</span>`}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <a class="btn btn--sm" href="../audio.html?id=${a.id}">Ver en el sitio</a>
+        <button class="btn btn--sm" onclick="document.querySelector('#edit-titulo').textContent = 'Editando: ${a.titulo}'">Editar</button>
+      </td>
+    </tr>`).join("");
+}
+</script>
+</body>
+</html>

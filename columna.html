@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Columna — Decime la Verdad</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="columnas">
+
+<div id="site-header"></div>
+
+<main>
+  <!-- Barra de columnas: misma plantilla para las cuatro. -->
+  <div class="wrap">
+    <nav class="crumbs" id="tabs" style="display:flex;gap:18px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)"></nav>
+    <div class="page-head" id="head"></div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid--3" id="notas"></div>
+      <p class="center muted small" id="vacio" hidden style="padding:40px 0">
+        Todavía no hay notas publicadas en esta columna.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">Audios de la columna</h2>
+        <a class="section__more" href="audios.html">Ver todos</a>
+      </div>
+      <div class="grid grid--2" id="audios"></div>
+    </div>
+  </section>
+
+  <section class="sponsors-strip" data-sponsors></section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/site.js"></script>
+<script>
+function pageInit() {
+  const slug = qs("c") || COLUMNAS[0].slug;
+  const col = colBySlug(slug);
+  document.title = `${col.nombre} — Decime la Verdad`;
+
+  $("#tabs").innerHTML = COLUMNAS.map(c =>
+    `<a href="columna.html?c=${c.slug}" style="${c.slug === slug ? "color:var(--ink);border-bottom:2px solid var(--accent)" : ""}">${c.nombre}</a>`
+  ).join("");
+
+  $("#head").innerHTML = `
+    <p class="kicker">Columna de Decime la Verdad</p>
+    <h1>${col.nombre}</h1>
+    <p>${col.bajada}</p>
+    <p class="byline">Conduce: <b>${col.conduce}</b></p>`;
+
+  const notas = NOTAS.filter(n => n.columna === slug && n.estado === "publicada");
+  $("#notas").innerHTML = notas.map(n => cardNota(n)).join("");
+  $("#vacio").hidden = notas.length > 0;
+
+  const audios = AUDIOS.filter(a => a.columna === slug);
+  $("#audios").innerHTML = (audios.length ? audios : AUDIOS.slice(0, 2)).map(a => `
+    <a class="card" href="audio.html?id=${a.id}">
+      <p class="kicker">Audio · ${a.duracion}</p>
+      <h3 class="card__title">${a.titulo}</h3>
+      <p class="card__sub">${a.resumen}</p>
+      <p class="byline">${fechaLarga(a.fecha)}</p>
+    </a>`).join("");
+}
+</script>
+</body>
+</html>
