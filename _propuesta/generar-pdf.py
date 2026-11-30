@@ -28,6 +28,7 @@ SALIDA = os.path.join(os.path.dirname(AQUI), "Decime-la-Verdad-Maqueta-y-Presupu
 PRECIO_DESARROLLO = "$700.000"
 PRECIO_MENSUAL = "$50.000"
 PLAZO = "unas 2 semanas"
+URL_MAQUETA = "https://lobosueltopr.github.io/decimelaverdad-web/"
 
 TINTA = colors.HexColor("#141414")
 SUAVE = colors.HexColor("#3D3D3D")
@@ -62,6 +63,7 @@ S = {
     "celdaB":    st("celdaB", fontName="Helvetica-Bold", fontSize=8.5, leading=12, textColor=TINTA),
     "cabecera":  st("cabecera", fontName="Helvetica-Bold", fontSize=7.5, leading=10, textColor=GRIS),
     "total":     st("total", fontName="Helvetica-Bold", fontSize=13, leading=16, textColor=TINTA),
+    "url":       st("url", fontName="Helvetica-Bold", fontSize=12.5, leading=17, textColor=ACENTO),
     "precio":    st("precio", fontName="Helvetica-Bold", fontSize=25, leading=27, textColor=TINTA),
     "precioSub": st("precioSub", fontSize=8.5, leading=12.5, textColor=GRIS),
 }
@@ -97,6 +99,31 @@ def aviso(titulo, texto, color=ACENTO, fondo=FONDO):
         ("RIGHTPADDING", (0, 0), (-1, -1), 10),
         ("TOPPADDING", (0, 0), (-1, -1), 9),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
+
+
+def caja_link():
+    """Bloque destacado con el enlace para recorrer la maqueta online."""
+    interior = Table([
+        [P("Se puede recorrer ahora mismo", "h2")],
+        [Spacer(1, 5)],
+        [P('<a href="%s" color="#2B1FD0">%s</a>' % (URL_MAQUETA, URL_MAQUETA), "url")],
+        [Spacer(1, 4)],
+        [P("Abre en cualquier navegador, del celular o de la computadora. Se entra al panel de "
+           "redacción desde el botón <b>Ingresar</b>, arriba a la derecha: la maqueta deja elegir si "
+           "se quiere ver como escritor, corrector o administración.", "chico")],
+    ], colWidths=[ANCHO - 12], style=TableStyle([
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    return Table([[interior]], colWidths=[ANCHO], style=TableStyle([
+        ("BOX", (0, 0), (-1, -1), 1.2, TINTA),
+        ("LEFTPADDING", (0, 0), (-1, -1), 14),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+        ("TOPPADDING", (0, 0), (-1, -1), 13),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
     ]))
 
 
@@ -214,9 +241,12 @@ def contenido():
     c.append(Spacer(1, 12))
 
     c.append(P(
-        "La maqueta es un sitio navegable de 17 páginas que se abre en cualquier navegador, sin "
-        "instalar nada. Sirve para recorrer con el mouse cómo se vería el sitio y, sobre todo, cómo "
-        "funcionaría el sistema interno de publicación: quién escribe, quién corrige y quién publica.", "cuerpo"))
+        "La maqueta es un sitio navegable de 17 páginas, ya publicado en internet. Sirve para recorrer "
+        "cómo se vería el sitio y, sobre todo, cómo funcionaría el sistema interno de publicación: "
+        "quién escribe, quién corrige y quién publica.", "cuerpo"))
+    c.append(Spacer(1, 5))
+    c.append(caja_link())
+    c.append(Spacer(1, 12))
     c.append(P(
         "Como referencia visual se tomó <b>Revista Anfibia</b>, siguiendo el pedido de que se vea "
         "sobrio: fondo blanco, texto casi negro, títulos en mayúsculas con tipografía condensada, un "
@@ -486,8 +516,9 @@ def contenido():
     c.append(Spacer(1, 14))
     c.append(HRFlowable(width="100%", thickness=0.6, color=LINEA, spaceAfter=8))
     c.append(P(
-        "Documento preparado sobre la maqueta navegable entregada junto a esta propuesta. Cualquier "
-        "punto se puede reordenar o recortar según prioridades y presupuesto disponible.", "chico"))
+        'Documento preparado sobre la maqueta navegable, que se puede recorrer en '
+        '<a href="%s" color="#2B1FD0"><b>%s</b></a>. Cualquier punto se puede reordenar o recortar '
+        'según prioridades y presupuesto disponible.' % (URL_MAQUETA, URL_MAQUETA), "chico"))
     return c
 
 
